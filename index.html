@@ -225,56 +225,13 @@ const unlocked=k=>k==0||trDone(plan()[k-1]),lessonUnlocked=l=>{const k=plan().in
 const nextTodo=a=>{const ls=PL_(),i=ls.findIndex(l=>l.id==a),r=ls.slice(i+1).concat(ls.slice(0,i+1));return r.find(l=>!done(l)&&lessonUnlocked(l))};
 
 /* ---------- Générateur & drills (BassLab v2.1) ---------- */
-const CHORD_MAP={
-  'C':['C2','E2','G2','C3'],'Cm':['C2','Eb2','G2','C3'],'Cmaj7':['C2','E2','G2','B2'],'Cm7':['C2','Eb2','G2','Bb2'],'C7':['C2','E2','G2','Bb2'],
-  'D':['D2','F#2','A2','D3'],'Dm':['D2','F2','A2','D3'],'Dm7':['D2','F2','A2','C3'],'D7':['D2','F#2','A2','C3'],
-  'E':['E1','G#1','B1','E2'],'Em':['E1','G1','B1','E2'],'Em7':['E1','G1','B1','D2'],'E7':['E1','G#1','B1','D2'],
-  'F':['F1','A1','C2','F2'],'Fm':['F1','Ab1','C2','F2'],'Fmaj7':['F1','A1','C2','E2'],'Fm7':['F1','Ab1','C2','Eb2'],'F7':['F1','A1','C2','Eb2'],
-  'G':['G1','B1','D2','G2'],'Gm':['G1','Bb1','D2','G2'],'Gmaj7':['G1','B1','D2','F#2'],'Gm7':['G1','Bb1','D2','F2'],'G7':['G1','B1','D2','F2'],
-  'A':['A1','C#2','E2','A2'],'Am':['A1','C2','E2','A2'],'Am7':['A1','C2','E2','G2'],'A7':['A1','C#2','E2','G2'],
-  'B':['B1','D#2','F#2','B2'],'Bm':['B1','D2','F#2','B2'],'Bm7':['B1','D2','F#2','A2'],'B7':['B1','D#2','F#2','A2'],
-  'Bb':['Bb1','D2','F2','Bb2'],'Bbm':['Bb1','Db2','F2','Bb2'],'Bbmaj7':['Bb1','D2','F2','A2'],'Bbm7':['Bb1','Db2','F2','Ab2'],
-  'Eb':['Eb2','G2','Bb2','Eb3'],'Ebm':['Eb2','Gb2','Bb2','Eb3']
-};
-const parseGrid=str=>{
-  if(!str)return[];
-  return str.replace(/\|/g,' ').split(/[\s,]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
-    const k=x.replace(/maj/i,'maj').replace(/min/i,'m');
-    return CHORD_MAP[k]||CHORD_MAP[k.replace('maj7','maj7')]||null;
-  }).filter(Boolean);
-};
-const genLine=(chords,mode)=>{
-  if(!chords.length)return[];
-  return chords.map((notes,i)=>{
-    const root=notes[0], third=notes[1], fifth=notes[2], top=notes[3]||notes[0];
-    if(mode==='roots')return G('Racine '+NN[nm(root)%12], root+' '+root+' '+root+' '+root, 0, root);
-    if(mode==='arp')return G('Arpège', notes.join(' '), 0, root);
-    if(mode==='pass'){
-      // simple passing: root - passing - third - fifth
-      const r=nm(root), t=nm(third);
-      const mid=NN[((r+((t-r+12)%12>2?1:2))%12)]+(root.match(/\d$/)?.[0]||'2');
-      return G('Avec passage', root+' ~'+mid+' '+third+' '+fifth, 0, root);
-    }
-    if(mode==='chrom'){
-      const r=nm(root);
-      const below=NN[(r+11)%12]+(root.match(/\d$/)?.[0]||'2');
-      return G('Approche', '~'+below+' '+root+' '+third+' '+fifth, 0, root);
-    }
-    // fill: short variation
-    return G('Fill', root+' '+third+' '+fifth+' '+root, 0, root);
-  });
-};
-const DRILLS=[
-  {id:'d1',t:'Racines en croches',d:'2 min · grille simple',bpm:70,build:()=>genLine(parseGrid('C Am F G'),'roots')},
-  {id:'d2',t:'Approches chromatiques',d:'2 min · Do → Am',bpm:60,build:()=>genLine(parseGrid('C Am'),'chrom')},
-  {id:'d3',t:'Arpèges liés',d:'2 min · progression worship',bpm:65,build:()=>genLine(parseGrid('Cmaj7 Am7 Dm7 G7'),'arp')},
-  {id:'d4',t:'Notes de passage',d:'2 min · Fa → Sol',bpm:70,build:()=>genLine(parseGrid('F G'),'pass')},
-  {id:'d5',t:'Fill de fin de phrase',d:'2 min · sur Sol 7',bpm:75,build:()=>genLine(parseGrid('G7 G7'),'fill')}
-];
-const todayDrill=()=>{
-  const day=Math.floor(Date.now()/864e5);
-  return DRILLS[day%DRILLS.length];
-};
+const CHORD_MAP={'C':['C2','E2','G2','C3'],'Cm':['C2','Eb2','G2','C3'],'Cmaj7':['C2','E2','G2','B2'],'Cm7':['C2','Eb2','G2','Bb2'],'C7':['C2','E2','G2','Bb2'],'D':['D2','F#2','A2','D3'],'Dm':['D2','F2','A2','D3'],'Dm7':['D2','F2','A2','C3'],'D7':['D2','F#2','A2','C3'],'E':['E1','G#1','B1','E2'],'Em':['E1','G1','B1','E2'],'Em7':['E1','G1','B1','D2'],'E7':['E1','G#1','B1','D2'],'F':['F1','A1','C2','F2'],'Fm':['F1','Ab1','C2','F2'],'Fmaj7':['F1','A1','C2','E2'],'Fm7':['F1','Ab1','C2','Eb2'],'F7':['F1','A1','C2','Eb2'],'G':['G1','B1','D2','G2'],'Gm':['G1','Bb1','D2','G2'],'Gmaj7':['G1','B1','D2','F#2'],'Gm7':['G1','Bb1','D2','F2'],'G7':['G1','B1','D2','F2'],'A':['A1','C#2','E2','A2'],'Am':['A1','C2','E2','A2'],'Am7':['A1','C2','E2','G2'],'A7':['A1','C#2','E2','G2'],'B':['B1','D#2','F#2','B2'],'Bm':['B1','D2','F#2','B2'],'Bm7':['B1','D2','F#2','A2'],'B7':['B1','D#2','F#2','A2'],'Bb':['Bb1','D2','F2','Bb2'],'Bbm':['Bb1','Db2','F2','Bb2'],'Bbmaj7':['Bb1','D2','F2','A2'],'Bbm7':['Bb1','Db2','F2','Ab2'],'Eb':['Eb2','G2','Bb2','Eb3'],'Ebm':['Eb2','Gb2','Bb2','Eb3']};
+const parseGrid=str=>{if(!str)return[];return str.replace(/\|/g,' ').split(/[\s,]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.replace(/maj/i,'maj').replace(/min/i,'m');return CHORD_MAP[k]||null}).filter(Boolean)};
+const genLine=(chords,mode)=>{if(!chords.length)return[];return chords.map(notes=>{const root=notes[0],third=notes[1],fifth=notes[2],top=notes[3]||notes[0];if(mode==='roots')return G('Racine '+NN[nm(root)%12],root+' '+root+' '+root+' '+root,0,root);if(mode==='arp')return G('Arpege',notes.join(' '),0,root);if(mode==='pass'){const r=nm(root),t=nm(third);const step=((t-r+12)%12)>2?1:2;const mid=NN[(r+step)%12]+(root.match(/\d$/)||['2'])[0];return G('Avec passage',root+' ~'+mid+' '+third+' '+fifth,0,root)}if(mode==='chrom'){const r=nm(root);const below=NN[(r+11)%12]+(root.match(/\d$/)||['2'])[0];return G('Approche','~'+below+' '+root+' '+third+' '+fifth,0,root)}return G('Fill',root+' '+third+' '+fifth+' '+root,0,root)})};
+const DRILLS=[{id:'d1',t:'Racines en croches',d:'2 min · grille simple',bpm:70,grid:'C Am F G',mode:'roots'},{id:'d2',t:'Approches chromatiques',d:'2 min · Do vers Am',bpm:60,grid:'C Am',mode:'chrom'},{id:'d3',t:'Arpeges lies',d:'2 min · progression worship',bpm:65,grid:'Cmaj7 Am7 Dm7 G7',mode:'arp'},{id:'d4',t:'Notes de passage',d:'2 min · Fa vers Sol',bpm:70,grid:'F G',mode:'pass'},{id:'d5',t:'Fill de fin de phrase',d:'2 min · sur Sol 7',bpm:75,grid:'G7',mode:'fill'}];
+const todayDrill=()=>DRILLS[Math.floor(Date.now()/864e5)%DRILLS.length];
+function genTick(){if(!pl.on||!pl.lines)return;const lines=pl.lines,g=lines[pl.gi%lines.length];if(!g||!g.p.length){plStop();return}const o=g.p[pl.j%g.p.length];tone(o.m,.55);hl(pl.j%g.p.length);pl.j++;const ms=60000/(ui.bpm||70);pl.tm=setTimeout(()=>{if(pl.j%g.p.length===0){pl.gi=(pl.gi+1)%lines.length;ui.g=pl.gi;document.querySelectorAll('.pills button').forEach((b,i)=>b.classList.toggle('on',i===ui.g))}genTick()},ms)}
+function lineBoard(lines,gi,pnAction){if(!lines.length)return'<p class="mu">Aucune ligne.</p>';const cur=lines[Math.min(gi,lines.length-1)];const pills=lines.map((x,i)=>'<button class="'+(i===gi?'on':'')+'" data-a="'+pnAction.replace('pn','grp')+'" data-i="'+i+'">'+x.l+'</button>').join('');const chips=cur.p.map((o,i)=>'<div class="chip" data-a="'+pnAction+'" data-i="'+i+'"><b>'+NN[o.m%12]+'</b><small>'+deg(o.m-cur.rt)+'</small></div>').join('');return '<div class="pills">'+pills+'</div>'+boardV(cur)+'<div class="chips">'+chips+'</div>'}
 
 function buildPlan(p){const m={varie:['arp','groove','scales','harm'],groove:['groove','arp','scales','harm'],harmo:['arp','harm','scales','groove'],gammes:['scales','arp','harm','groove']};let o=m[p.goal]||m.varie;if(p.lv=='deb')o=['start',...o];if(p.lv=='adv')o=[...o.filter(x=>x!='arp'),'arp'];return o}
 const wksFor=(pl,p)=>Math.max(1,Math.ceil(pl.flatMap(trL).filter(l=>!done(l)).reduce((a,l)=>a+mins(l),0)/(p.min*p.days))),wks=()=>wksFor(plan(),S.pf||{min:15,days:3});
@@ -347,11 +304,6 @@ function rgV(g){return `<div class="rg">${[...g.rhy].map((c,i)=>`<i class="rc ${
 const boardV=(g,hit)=>(g.rhy?rgV(g):'')+svgB(g,'',hit);
 function drawBoard(){const b=$('#bd');if(!b)return;const gs=cur().g,g=gs[ui.g];
 b.innerHTML=(gs.length>1?`<div class="pills">${gs.map((x,i)=>`<button class="${i==ui.g?'on':''}" data-a="grp" data-i="${i}">${x.l}</button>`).join('')}</div>`:`<p class="gl">${g.l}</p>`)+boardV(g,1)+(g.rhy?'':`<div class="chips">${g.p.map((o,i)=>`<div class="chip" data-a="pn" data-i="${i}"><b>${NN[o.m%12]}</b><small>${deg(o.m-g.rt)}</small></div>`).join('')}</div>`)+`<p class="nl" id="nl">Touche une case du manche pour entendre sa note.</p>`}
-
-function genTick(){if(!pl.on||!pl.lines)return;const lines=pl.lines,g=lines[pl.gi%lines.length];if(!g||!g.p.length){plStop();return}
-const o=g.p[pl.j%g.p.length];tone(o.m,.55);hl(pl.j%g.p.length);pl.j++;
-const ms=60000/(ui.bpm||70);pl.tm=setTimeout(()=>{if(pl.j%g.p.length==0){pl.gi=(pl.gi+1)%lines.length;ui.g=pl.gi;const bd=$('#gbd')||$('#sbd');if(bd){/* soft refresh pills */document.querySelectorAll('.pills button').forEach((b,i)=>b.classList.toggle('on',i==ui.g))}}genTick()},ms)}
-
 function plStop(){pl.on=false;clearTimeout(pl.tm);pl.j=0;hl(-1);hlr(-1);const b=$('#pp');if(b)b.innerHTML=ICP}
 function plTick(){if(!pl.on)return;const gs=cur().g;let g=gs[ui.g];const len=g.rhy?16:g.p.length;
 if(pl.j>=len){pl.j=0;if(gs.length>1){ui.g=(ui.g+1)%gs.length;drawBoard()}g=gs[ui.g]}
@@ -457,53 +409,79 @@ else if(k==2)b=`<h1>Ta disponibilité</h1><p class="tx">Les modules sont découp
 else if(k==3)b=`<h1>Ta musique</h1><p class="tx">Choisis tes styles (plusieurs possibles) et ton objectif principal.</p><h3>Styles</h3><div>${Object.entries(STY).map(([a,t])=>`<button class="cx ${d.st.includes(a)?'on':''}" data-a="obsty" data-v="${a}">${t}</button>`).join('')}</div><h3 style="margin-top:14px">Objectif principal</h3>`+Object.entries(GL).map(([a,t])=>opt('goal',a,t[0],t[1])).join('');
 else{const pl=buildPlan(d);b=`<h1>Ton parcours</h1><p class="tx">Un parcours se débloque quand tu as terminé tous les modules du précédent.</p>${pl.map((t,i)=>`<div class="card sg ${i?'lk':''}"><div><h3>${i+1}. ${TR[t].n}</h3><small>${trL(t).length} modules · ${TR[t].d}</small></div>${i?`<svg class="lo" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z"/></svg>`:'<b style="color:var(--ok)">Départ</b>'}</div>`).join('')}<div class="card mu">Environ ${wksFor(pl,d)} semaine${wksFor(pl,d)>1?'s':''} à ${d.min} min × ${d.days} séances.</div>`}
 return `<div class="sg" style="margin-bottom:6px"><div class="seg" style="flex:1">${[0,1,2,3,4].map(i=>`<i class="${i<k?'d':i==k?'c':''}"></i>`).join('')}</div>${S.pf?'<button class="tag" style="margin-left:12px" data-a="obx">Annuler</button>':''}</div>${b}<div class="nav2">${k?'<button class="ghost" data-a="obprev">Retour</button>':''}<button class="btn" data-a="${k==4?'obdone':'obnext'}">${k==4?'C’est parti':'Continuer'}</button></div>`}
-function toolsV(){let h=`<div class="hd"><h1>Outils</h1></div><div class="seg2"><button class="${ui.tl=='metro'?'on':''}" data-a="tool" data-id="metro">Métronome</button><button class="${ui.tl=='tuner'?'on':''}" data-a="tool" data-id="tuner">Accordeur</button><button class="${ui.tl=='gen'?'on':''}" data-a="tool" data-id="gen">Générateur</button></div>`;
-if(ui.tl=='metro')return h+`<div class="card cen"><svg class="mp" viewBox="0 0 200 150"><path class="mb" d="M62 142L78 18h44l16 124z"/><g id="arm" style="transform:rotate(${mt.on?mt.dir*24:0}deg)"><line class="ma" x1="100" y1="132" x2="100" y2="22"/><rect class="mw" id="mw" x="90" y="${28+(mt.bpm-30)/170*60}" width="20" height="16" rx="4"/></g></svg>
+function toolsV(){
+let h='<div class="hd"><h1>Outils</h1></div><div class="seg2">'
++ '<button class="'+(ui.tl==='metro'?'on':'')+'" data-a="tool" data-id="metro">Métronome</button>'
++ '<button class="'+(ui.tl==='tuner'?'on':'')+'" data-a="tool" data-id="tuner">Accordeur</button>'
++ '<button class="'+(ui.tl==='gen'?'on':'')+'" data-a="tool" data-id="gen">Générateur</button></div>';
+if(ui.tl==='metro')return h+`<div class="card cen"><svg class="mp" viewBox="0 0 200 150"><path class="mb" d="M62 142L78 18h44l16 124z"/><g id="arm" style="transform:rotate(${mt.on?mt.dir*24:0}deg)"><line class="ma" x1="100" y1="132" x2="100" y2="22"/><rect class="mw" id="mw" x="90" y="${28+(mt.bpm-30)/170*60}" width="20" height="16" rx="4"/></g></svg>
 <div class="num" id="bpmv">${mt.bpm}</div><p class="mu" id="tmp">${tmpo(mt.bpm)} · BPM</p><div class="dots">${[...Array(mt.beats)].map(()=>'<i class="dot"></i>').join('')}</div><input type="range" id="bpm" min="30" max="200" value="${mt.bpm}">
 <div class="row3"><button class="rd" data-a="bm">${MI}</button><button class="play" data-a="mplay">${mt.on?ICS:ICP}</button><button class="rd" data-a="bp">${PL}</button></div>
 <div class="row" style="margin-top:18px"><button class="ghost" data-a="tap">Tap tempo</button><select id="beats">${[2,3,4,5,6,7].map(n=>`<option value="${n}" ${n==mt.beats?'selected':''}>${n} temps</option>`).join('')}</select></div></div>`;
-if(ui.tl=='tuner')return h+`<div class="card"><div class="tgrid"><b class="fh">♭</b><b class="fh r">♯</b><p class="tlab" id="tbl">Joue une corde à vide</p><div class="tb" id="tb" style="left:50%"><i id="tbv">–</i></div><div class="tnote" id="tn">–</div></div><p class="mu cen" id="tf" style="margin-top:10px">Active le micro, puis joue une corde à vide</p><button class="btn" id="mic" data-a="mic" style="margin-top:12px">${tn.on?'Arrêter le micro':'Activer le micro'}</button></div>
+if(ui.tl==='tuner')return h+`<div class="card"><div class="tgrid"><b class="fh">♭</b><b class="fh r">♯</b><p class="tlab" id="tbl">Joue une corde à vide</p><div class="tb" id="tb" style="left:50%"><i id="tbv">–</i></div><div class="tnote" id="tn">–</div></div><p class="mu cen" id="tf" style="margin-top:10px">Active le micro, puis joue une corde à vide</p><button class="btn" id="mic" data-a="mic" style="margin-top:12px">${tn.on?'Arrêter le micro':'Activer le micro'}</button></div>
 <div class="card">${instV()}<p class="mu cen" style="font-size:14px">Touche une corde ou un rond pour entendre sa note. La corde jouée devient blanche, puis verte (±5 cents) et son rond reste cerclé de vert.</p><button class="ghost" style="width:100%;margin-top:10px" data-a="tnreset">Recommencer</button></div>`;
-/* Générateur */
 const g=ui.gen||{grid:'C Am F G',mode:'roots',bpm:70};
 const modes=[['roots','Racines'],['arp','Arpèges'],['pass','Notes de passage'],['chrom','Approches chromatiques'],['fill','Fills courts']];
 const chords=parseGrid(g.grid);
 const lines=genLine(chords,g.mode);
-let board='';
-if(lines.length){const gi=ui.g||0;const cur=lines[Math.min(gi,lines.length-1)];
-board=`<div class="pills">${lines.map((x,i)=>`<button class="${i==gi?'on':''}" data-a="ggrp" data-i="${i}">${x.l}</button>`).join('')}</div>`+boardV(cur)+`<div class="chips">${cur.p.map((o,i)=>`<div class="chip" data-a="gpn" data-i="${i}"><b>${NN[o.m%12]}</b><small>${deg(o.m-cur.rt)}</small></div>`).join('')}</div>`;
+const modeBtns=modes.map(function(m){return '<button class="'+(g.mode===m[0]?'on':'')+'" data-a="gmode" data-v="'+m[0]+'">'+m[1]+'</button>'}).join('');
+let body='<div class="card"><h3>Générateur de lignes</h3><p class="mu" style="font-size:14px;margin:4px 0 10px">Écris une grille (ex. C Am F G ou Cmaj7 Am7 Dm7 G7). Choisis le type de ligne, puis joue.</p>'
++ '<input type="text" id="ggrid" value="'+esc(g.grid)+'" placeholder="C Am F G">'
++ '<div class="pills" style="margin-top:10px;justify-content:flex-start">'+modeBtns+'</div>'
++ '<div class="row" style="margin-top:12px"><button class="btn" data-a="ggo" style="flex:2">Générer</button>'
++ '<button class="ghost" data-a="gplay" style="flex:1">'+(pl.on?'Stop':'Écouter')+'</button></div></div>';
+if(lines.length){
+  body+='<div class="card" id="gbd">'+lineBoard(lines,ui.g||0,'gpn')+'</div>'
+  + '<div class="ctl"><button class="play" data-a="gplay">'+(pl.on?ICS:ICP)+'</button><div class="bp"><span>Tempo</span><b id="gbpmv">'+(g.bpm||70)+'</b><span class="mu">BPM</span>'
+  + '<input type="range" id="gbpm" min="40" max="140" value="'+(g.bpm||70)+'"></div></div>'
+  + '<p class="mu" style="font-size:13px">Astuce : utilise une grille de tes chansons pour travailler vraiment ton répertoire.</p>';
+}else{
+  body+='<div class="card cen"><p class="mu">Saisis une grille puis appuie sur Générer.</p></div>';
 }
-return h+`<div class="card"><h3>Générateur de lignes</h3><p class="mu" style="font-size:14px;margin:4px 0 10px">Écris une grille (ex. C Am F G ou Cmaj7 Am7 Dm7 G7). Choisis le type de ligne, puis joue.</p>
-<input type="text" id="ggrid" value="${esc(g.grid)}" placeholder="C Am F G">
-<div class="pills" style="margin-top:10px;justify-content:flex-start">${modes.map(([k,t])=>`<button class="${g.mode==k?'on':''}" data-a="gmode" data-v="${k}">${t}</button>`).join('')}</div>
-<div class="row" style="margin-top:12px"><button class="btn" data-a="ggo" style="flex:2">Générer</button>
-<button class="ghost" data-a="gplay" style="flex:1">${pl.on?'Stop':'Écouter'}</button></div>
-</div>
-${lines.length?`<div class="card" id="gbd">${board}</div>
-<div class="ctl"><button class="play" data-a="gplay">${pl.on?ICS:ICP}</button><div class="bp"><span>Tempo</span><b id="gbpmv">${g.bpm||70}</b><span class="mu">BPM</span><input type="range" id="gbpm" min="40" max="140" value="${g.bpm||70}"></div></div>
-<p class="mu" style="font-size:13px">Astuce : utilise une grille de tes chansons pour travailler vraiment ton répertoire.</p>`:`<div class="card cen"><p class="mu">Saisis une grille puis appuie sur Générer.</p></div>`}
+return h+body}
 const ST=['À apprendre','En cours','Maîtrisée'];
 function songsV(){
-if(ui.song){const s=song(ui.song);if(!s){ui.song=null;return songsV()}
-const step=ui.k||0,steps=[{t:'Racines',mode:'roots',x:'Joue uniquement la fondamentale de chaque accord, une note par temps.'},{t:'Arpèges',mode:'arp',x:'Remplace chaque racine par l’arpège complet (1 – 3 – 5 – 8).'},{t:'Ta ligne',mode:'pass',x:'Ajoute des notes de passage et varie le rythme. Invente ta version.'}];
-const st=steps[Math.min(step,2)];
-const chords=parseGrid(s.p||'C Am F G');
-const lines=genLine(chords.length?chords:parseGrid('C Am F G'),st.mode);
-const gi=ui.g||0;const cur=lines[Math.min(gi,lines.length-1)]||lines[0];
-let board='';
-if(cur)board=`<div class="pills">${lines.map((x,i)=>`<button class="${i==gi?'on':''}" data-a="sgrp" data-i="${i}">${x.l}</button>`).join('')}</div>`+boardV(cur)+`<div class="chips">${cur.p.map((o,i)=>`<div class="chip" data-a="spn" data-i="${i}"><b>${NN[o.m%12]}</b><small>${deg(o.m-cur.rt)}</small></div>`).join('')}</div>`;
-return `<div class="lh"><button class="ib" data-a="sback">${BK}</button><h3>${esc(s.t)}</h3></div>
-<div class="seg">${steps.map((x,i)=>`<i class="${i<step?'d':i==step?'c':''}"></i>`).join('')}</div>
-<span class="pill">Passage ${step+1}/3</span><h2>${st.t}</h2><p class="tx">${st.x}</p>
-${s.p?`<p class="mu" style="font-size:14px;margin-bottom:8px">Grille : ${esc(s.p)}${s.k?' · '+esc(s.k):''}</p>`:''}
-<div class="card" id="sbd">${board||'<p class="mu">Ajoute des accords à la chanson pour générer les lignes.</p>'}</div>
-${cur?`<div class="ctl"><button class="play" data-a="splay">${pl.on?ICS:ICP}</button><div class="bp"><span>Tempo</span><b id="sbpmv">${ui.bpm}</b><span class="mu">BPM</span><input type="range" id="sbpm" min="40" max="140" value="${ui.bpm}"></div></div>`:''}
-<div class="nav2">${step?`<button class="ghost" data-a="sprev">Retour</button>`:''}<button class="btn" data-a="${step>=2?'sdone':'snext'}">${step>=2?'Terminer':'Suivant'}</button></div>
-${s.a?`<div class="card"><h3>Ton enregistrement</h3><audio controls id="au-${s.id}" style="width:100%;margin-top:8px"></audio></div>`:''}`}
-return `<div class="hd"><h1>Chansons</h1><p class="mu">Ton répertoire à travailler. Active une chanson pour pratiquer racines → arpèges → ta ligne.</p></div><div class="card"><input type="text" id="sg-t" placeholder="Titre de la chanson"><div class="row" style="margin-top:8px"><input type="text" id="sg-k" placeholder="Tonalité"><input type="text" id="sg-p" placeholder="Accords (ex. C Am F G)"></div><button class="btn" style="margin-top:10px" data-a="sadd">Ajouter</button></div>`
-+(S.songs.length?S.songs.map((s,i)=>`<div class="card"><div class="sg"><div><h3>${esc(s.t)}</h3><small>${esc(s.k||'')} ${esc(s.p||'')}</small></div>${ui.del==s.id?`<button class="tag dang" data-a="sdel" data-id="${s.id}">Supprimer ?</button>`:`<button class="ib" data-a="sdel" data-id="${s.id}">${MI.replace('M5 12h14','M6 6l12 12M18 6L6 18')}</button>`}</div>
-${rec&&rec.id==s.id?`<div class="rec"><i class="rdot"></i><b id="rt">0:00</b><span class="mu">Enregistrement en cours</span><button class="ghost" data-a="rstop">Arrêter</button></div>`:`${s.a?`<audio controls id="au-${s.id}" style="width:100%;margin-top:12px"></audio>`:''}<div class="row" style="margin-top:12px"><button class="btn" data-a="sact" data-id="${s.id}" style="flex:2">Pratiquer</button><button class="ghost" data-a="rrec" data-id="${s.id}">Enregistrer</button><label class="ghost up">${s.a?'Remplacer':'Importer'}<input type="file" class="af" accept="audio/*" data-id="${s.id}" hidden></label></div>${s.a?`<button class="tag" style="margin-top:10px" data-a="adel" data-id="${s.id}">Retirer l’audio</button> `:''}`}
-<button class="tag s${s.s}" style="margin-top:10px" data-a="sst" data-i="${i}">${ST[s.s]}</button></div>`).join(''):`<div class="card cen">${wave()}<h3>Ta première chanson</h3><p class="mu">Ajoute un morceau avec sa grille d’accords, puis appuie sur Pratiquer pour enchaîner racines, arpèges et ta propre ligne.</p></div>`}
+if(ui.song){
+  const s=song(ui.song);
+  if(!s){ui.song=null;return songsV()}
+  const step=ui.k||0;
+  const steps=[{t:'Racines',mode:'roots',x:'Joue uniquement la fondamentale de chaque accord, une note par temps.'},{t:'Arpèges',mode:'arp',x:'Remplace chaque racine par l’arpège complet (1 – 3 – 5 – 8).'},{t:'Ta ligne',mode:'pass',x:'Ajoute des notes de passage et varie le rythme. Invente ta version.'}];
+  const st=steps[Math.min(step,2)];
+  const chords=parseGrid(s.p||'C Am F G');
+  const lines=genLine(chords.length?chords:parseGrid('C Am F G'),st.mode);
+  const seg=steps.map(function(x,i){return '<i class="'+(i<step?'d':i===step?'c':'')+'"></i>'}).join('');
+  let html='<div class="lh"><button class="ib" data-a="sback">'+BK+'</button><h3>'+esc(s.t)+'</h3></div>'
+  + '<div class="seg">'+seg+'</div>'
+  + '<span class="pill">Passage '+(step+1)+'/3</span><h2>'+st.t+'</h2><p class="tx">'+st.x+'</p>';
+  if(s.p)html+='<p class="mu" style="font-size:14px;margin-bottom:8px">Grille : '+esc(s.p)+(s.k?' · '+esc(s.k):'')+'</p>';
+  html+='<div class="card" id="sbd">'+(lines.length?lineBoard(lines,ui.g||0,'spn'):'<p class="mu">Ajoute des accords à la chanson pour générer les lignes.</p>')+'</div>';
+  if(lines.length)html+='<div class="ctl"><button class="play" data-a="splay">'+(pl.on?ICS:ICP)+'</button><div class="bp"><span>Tempo</span><b id="sbpmv">'+ui.bpm+'</b><span class="mu">BPM</span><input type="range" id="sbpm" min="40" max="140" value="'+ui.bpm+'"></div></div>';
+  html+='<div class="nav2">'+(step?'<button class="ghost" data-a="sprev">Retour</button>':'')+'<button class="btn" data-a="'+(step>=2?'sdone':'snext')+'">'+(step>=2?'Terminer':'Suivant')+'</button></div>';
+  if(s.a)html+='<div class="card"><h3>Ton enregistrement</h3><audio controls id="au-'+s.id+'" style="width:100%;margin-top:8px"></audio></div>';
+  return html;
+}
+let html='<div class="hd"><h1>Chansons</h1><p class="mu">Ton répertoire à travailler. Active une chanson pour pratiquer racines → arpèges → ta ligne.</p></div>'
++ '<div class="card"><input type="text" id="sg-t" placeholder="Titre de la chanson"><div class="row" style="margin-top:8px"><input type="text" id="sg-k" placeholder="Tonalité"><input type="text" id="sg-p" placeholder="Accords (ex. C Am F G)"></div><button class="btn" style="margin-top:10px" data-a="sadd">Ajouter</button></div>';
+if(S.songs.length){
+  html+=S.songs.map(function(s,i){
+    let card='<div class="card"><div class="sg"><div><h3>'+esc(s.t)+'</h3><small>'+esc(s.k||'')+' '+esc(s.p||'')+'</small></div>';
+    if(ui.del===s.id)card+='<button class="tag dang" data-a="sdel" data-id="'+s.id+'">Supprimer ?</button>';
+    else card+='<button class="ib" data-a="sdel" data-id="'+s.id+'">'+MI.replace('M5 12h14','M6 6l12 12M18 6L6 18')+'</button>';
+    card+='</div>';
+    if(rec&&rec.id===s.id)card+='<div class="rec"><i class="rdot"></i><b id="rt">0:00</b><span class="mu">Enregistrement en cours</span><button class="ghost" data-a="rstop">Arrêter</button></div>';
+    else{
+      if(s.a)card+='<audio controls id="au-'+s.id+'" style="width:100%;margin-top:12px"></audio>';
+      card+='<div class="row" style="margin-top:12px"><button class="btn" data-a="sact" data-id="'+s.id+'" style="flex:2">Pratiquer</button><button class="ghost" data-a="rrec" data-id="'+s.id+'">Enregistrer</button>'
+      + '<label class="ghost up">'+(s.a?'Remplacer':'Importer')+'<input type="file" class="af" accept="audio/*" data-id="'+s.id+'" hidden></label></div>';
+      if(s.a)card+='<button class="tag" style="margin-top:10px" data-a="adel" data-id="'+s.id+'">Retirer l’audio</button> ';
+    }
+    card+='<button class="tag s'+s.s+'" style="margin-top:10px" data-a="sst" data-i="'+i+'">'+ST[s.s]+'</button></div>';
+    return card;
+  }).join('');
+}else{
+  html+='<div class="card cen">'+wave()+'<h3>Ta première chanson</h3><p class="mu">Ajoute un morceau avec sa grille d’accords, puis appuie sur Pratiquer pour enchaîner racines, arpèges et ta propre ligne.</p></div>';
+}
+return html}
 const d0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 function progV(){const days=[...Array(7)].map((_,i)=>{const d=d0(Date.now())-(6-i)*864e5;return{l:'DLMMJVS'[new Date(d).getDay()],m:S.sess.filter(s=>d0(s.t)==d).reduce((a,s)=>a+s.min,0)}}),mx=Math.max(15,...days.map(d=>d.m));
 const heat=[...Array(28)].map((_,i)=>{const d=d0(Date.now())-(27-i)*864e5,m=S.sess.filter(s=>d0(s.t)==d).reduce((a,s)=>a+s.min,0);return `<i class="hm ${m?m>20?'h2':'h1':''}"></i>`}).join('');
@@ -565,20 +543,20 @@ else if(a=='sdel'){if(ui.del==d.id){aDel(d.id).catch(()=>0);S.songs=S.songs.filt
 else if(a=='rrec')recStart(d.id);else if(a=='rstop')recStop();
 else if(a=='adel'){aDel(d.id).catch(()=>0);song(d.id).a=0;save();render()}
 
-else if(a=='drill'){const dr=DRILLS.find(x=>x.id==d.id)||todayDrill();const grids={d1:'C Am F G',d2:'C Am',d3:'Cmaj7 Am7 Dm7 G7',d4:'F G',d5:'G7'};ui.drill=dr;ui.t='tools';ui.tl='gen';ui.gen={grid:grids[dr.id]||'C Am F G',mode:dr.id=='d2'?'chrom':dr.id=='d3'?'arp':dr.id=='d4'?'pass':dr.id=='d5'?'fill':'roots',bpm:dr.bpm};ui.g=0;ui.bpm=dr.bpm;leave('tools');render();toast(dr.t+' · '+dr.bpm+' BPM')}
-else if(a=='gmode'){ui.gen=ui.gen||{grid:'C Am F G',mode:'roots',bpm:70};ui.gen.mode=d.v;ui.g=0;render()}
+else if(a=='drill'){const dr=DRILLS.find(x=>x.id===d.id)||todayDrill();ui.t='tools';ui.tl='gen';ui.gen={grid:dr.grid,mode:dr.mode,bpm:dr.bpm};ui.g=0;ui.bpm=dr.bpm;leave('tools');render();toast(dr.t+' · '+dr.bpm+' BPM')}
+else if(a=='gmode'){ui.gen=ui.gen||{grid:'C Am F G',mode:'roots',bpm:70};ui.gen.mode=d.v;ui.g=0;plStop();render()}
 else if(a=='ggo'){const inp=$('#ggrid');ui.gen=ui.gen||{grid:'C Am F G',mode:'roots',bpm:70};if(inp)ui.gen.grid=inp.value.trim()||'C Am F G';ui.g=0;plStop();render();toast('Ligne générée')}
 else if(a=='ggrp'){plStop();ui.g=+d.i;render()}
 else if(a=='gpn'){const g=ui.gen||{};const lines=genLine(parseGrid(g.grid||'C Am F G'),g.mode||'roots');const cur=lines[ui.g||0];if(cur&&cur.p[+d.i]){const o=cur.p[+d.i];tone(o.m,.8);say(o.m,cur,o.s,o.f)}}
-else if(a=='gplay'){if(pl.on){plStop();render()}else{const g=ui.gen||{};const lines=genLine(parseGrid(g.grid||'C Am F G'),g.mode||'roots');if(!lines.length)return toast('Génère d’abord une ligne');ui.bpm=+( $('#gbpm')&&$('#gbpm').value)||g.bpm||70;AC();pl.on=true;pl.j=0;pl.lines=lines;pl.gi=ui.g||0;t.innerHTML=ICS;genTick()}}
+else if(a=='gplay'){if(pl.on){plStop();render()}else{const g=ui.gen||{};const lines=genLine(parseGrid(g.grid||'C Am F G'),g.mode||'roots');if(!lines.length)return toast('Génère d’abord une ligne');ui.bpm=+(($('#gbpm')&&$('#gbpm').value)||g.bpm||70);AC();pl.on=true;pl.j=0;pl.lines=lines;pl.gi=ui.g||0;render();genTick()}}
 else if(a=='sact'){leave('songs');ui.song=d.id;ui.k=0;ui.g=0;ui.bpm=70;ui.t='songs';render()}
 else if(a=='sback'){plStop();ui.song=null;ui.k=0;render()}
 else if(a=='snext'){plStop();ui.k=Math.min(2,(ui.k||0)+1);ui.g=0;render()}
 else if(a=='sprev'){plStop();ui.k=Math.max(0,(ui.k||0)-1);ui.g=0;render()}
 else if(a=='sdone'){plStop();S.sess.push({t:Date.now(),id:'song:'+(ui.song||''),min:8});save();ui.song=null;ui.k=0;render();toast('Passage chanson terminé')}
 else if(a=='sgrp'){plStop();ui.g=+d.i;render()}
-else if(a=='spn'){const s=song(ui.song);const steps=[{mode:'roots'},{mode:'arp'},{mode:'pass'}];const st=steps[Math.min(ui.k||0,2)];const lines=genLine(parseGrid((s&&s.p)||'C Am F G'),st.mode);const cur=lines[ui.g||0];if(cur&&cur.p[+d.i]){const o=cur.p[+d.i];tone(o.m,.8);say(o.m,cur,o.s,o.f)}}
-else if(a=='splay'){if(pl.on){plStop();render()}else{const s=song(ui.song);const steps=[{mode:'roots'},{mode:'arp'},{mode:'pass'}];const st=steps[Math.min(ui.k||0,2)];const lines=genLine(parseGrid((s&&s.p)||'C Am F G'),st.mode);if(!lines.length)return toast('Ajoute des accords');ui.bpm=+( $('#sbpm')&&$('#sbpm').value)||70;AC();pl.on=true;pl.j=0;pl.lines=lines;pl.gi=ui.g||0;t.innerHTML=ICS;genTick()}}
+else if(a=='spn'){const s=song(ui.song);const modes=['roots','arp','pass'];const lines=genLine(parseGrid((s&&s.p)||'C Am F G'),modes[Math.min(ui.k||0,2)]);const cur=lines[ui.g||0];if(cur&&cur.p[+d.i]){const o=cur.p[+d.i];tone(o.m,.8);say(o.m,cur,o.s,o.f)}}
+else if(a=='splay'){if(pl.on){plStop();render()}else{const s=song(ui.song);const modes=['roots','arp','pass'];const lines=genLine(parseGrid((s&&s.p)||'C Am F G'),modes[Math.min(ui.k||0,2)]);if(!lines.length)return toast('Ajoute des accords');ui.bpm=+(($('#sbpm')&&$('#sbpm').value)||70);AC();pl.on=true;pl.j=0;pl.lines=lines;pl.gi=ui.g||0;render();genTick()}}
 
 else if(a=='exp')exportData()});
 document.addEventListener('input',e=>{if(e.target.id=='bpm')setBpm(+e.target.value);if(e.target.id=='lb'){ui.bpm=+e.target.value;$('#lbv').textContent=ui.bpm}if(e.target.id=='gbpm'){const v=+e.target.value;ui.bpm=v;if(ui.gen)ui.gen.bpm=v;const x=$('#gbpmv');if(x)x.textContent=v}if(e.target.id=='sbpm'){ui.bpm=+e.target.value;const x=$('#sbpmv');if(x)x.textContent=ui.bpm}});
